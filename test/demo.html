@@ -4,357 +4,135 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Single-File Dynamic PWA</title>
+  <title>Dynamic PWA</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --success: #22c55e;
-      --warning: #f59e0b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
     body {
-      background-color: var(--bg);
-      color: var(--text);
+      margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-
-    .container {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 1.25rem;
-      max-width: 460px;
-      width: 100%;
-      padding: 2rem;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, sans-serif;
       text-align: center;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
-    }
-
-    #app-icon-preview {
-      width: 96px;
-      height: 96px;
-      border-radius: 22px;
-      margin: 0 auto 1.25rem;
-      display: block;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.5;
-      margin-bottom: 1.5rem;
-    }
-
-    button {
-      background-color: var(--accent);
-      color: #0f172a;
-      border: none;
-      border-radius: 0.75rem;
-      padding: 0.85rem 1.5rem;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      transition: background-color 0.2s, transform 0.1s;
-    }
-
-    button:hover {
-      background-color: var(--accent-hover);
-      color: #fff;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      background-color: #334155;
-      color: #64748b;
-      cursor: not-allowed;
-    }
-
-    .status-box {
-      margin-top: 1.5rem;
       padding: 1rem;
-      border-radius: 0.75rem;
-      background: rgba(15, 23, 42, 0.6);
-      font-size: 0.85rem;
-      text-align: left;
-      color: var(--muted);
-      line-height: 1.5;
     }
-
-    .status-item {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.45rem;
+    .box {
+      max-width: 360px;
+      width: 100%;
+      background: #1e293b;
+      padding: 1.5rem;
+      border-radius: 12px;
     }
-
-    .status-item:last-child {
-      margin-bottom: 0;
+    img {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      margin-bottom: 0.75rem;
     }
-
-    .url-value {
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      word-break: break-all;
-      text-align: right;
+    button {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 0;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
     }
-
-    .badge-ok { color: var(--success); font-weight: 600; white-space: nowrap; }
-    .badge-warn { color: var(--warning); font-weight: 600; white-space: nowrap; }
-
-    #manual-instructions {
-      display: none;
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .url {
       margin-top: 1rem;
-      padding: 0.85rem;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 0.75rem;
-      font-size: 0.85rem;
-      color: #fcd34d;
-      text-align: left;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      word-break: break-all;
     }
   </style>
 </head>
 <body>
-
-  <div class="container">
-    <img id="app-icon-preview" alt="Generated App Icon" />
-    <h1>Dynamic Single-File PWA</h1>
-    <p>Installs as a standalone app locked to this exact page URL.</p>
-
-    <button id="install-btn" disabled>Checking Installability...</button>
-
-    <div id="manual-instructions"></div>
-
-    <div class="status-box">
-      <div class="status-item">
-        <span>Launch URL:</span>
-        <span id="status-url" class="url-value">Resolving...</span>
-      </div>
-      <div class="status-item">
-        <span>Protocol:</span>
-        <span id="status-protocol">Checking...</span>
-      </div>
-      <div class="status-item">
-        <span>Dynamic Icons:</span>
-        <span id="status-icons">Pending</span>
-      </div>
-      <div class="status-item">
-        <span>Dynamic Manifest:</span>
-        <span id="status-manifest">Pending</span>
-      </div>
-      <div class="status-item">
-        <span>Service Worker:</span>
-        <span id="status-sw">Pending</span>
-      </div>
-    </div>
+  <div class="box">
+    <img id="icon" alt="App Icon" />
+    <h1>Dynamic PWA</h1>
+    <button id="install" disabled>Install App</button>
+    <div class="url" id="launch-url"></div>
   </div>
 
   <script>
-    (async function initDynamicPWA() {
-      const installBtn = document.getElementById('install-btn');
-      const manualBox = document.getElementById('manual-instructions');
-      const iconPreview = document.getElementById('app-icon-preview');
+    const url = new URL(location.href);
+    url.hash = '';
+    const launchUrl = url.toString();
+    const scopeUrl = new URL('.', url.origin + url.pathname).toString();
 
-      // 1. Capture the exact installation URL (preserving path & query params, stripping hash)
-      const currentUrlObj = new URL(window.location.href);
-      currentUrlObj.hash = '';
-      const exactInstallURL = currentUrlObj.toString();
+    document.getElementById('launch-url').textContent = 'Opens: ' + launchUrl;
 
-      // Scope must be a prefix of start_url on the same origin
-      const scopeURL = new URL('./', exactInstallURL).toString();
+    // Generate a compact 192x192 icon via canvas
+    const canvas = document.createElement('canvas');
+    canvas.width = 192;
+    canvas.height = 192;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(0, 0, 192, 192);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 48px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('APP', 96, 98);
+    const iconDataUrl = canvas.toDataURL('image/png');
 
-      document.getElementById('status-url').textContent = exactInstallURL;
+    document.getElementById('icon').src = iconDataUrl;
 
-      // 2. Check Secure Context (HTTPS or localhost)
-      const isSecure = window.isSecureContext;
-      const protoEl = document.getElementById('status-protocol');
-      protoEl.textContent = isSecure ? 'Secure' : 'Needs HTTPS';
-      protoEl.className = isSecure ? 'badge-ok' : 'badge-warn';
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconDataUrl;
+    document.head.appendChild(appleIcon);
 
-      // 3. Generate App Icons Dynamically via HTML5 Canvas
-      function generateIconDataURL(size) {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#0284c7');
-        grad.addColorStop(1, '#1e1b4b');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.lineWidth = size * 0.04;
-        ctx.beginPath();
-        ctx.arc(size / 2, size / 2, size * 0.34, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `bold ${Math.round(size * 0.26)}px system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('PWA', size / 2, size / 2 + size * 0.02);
-
-        return canvas.toDataURL('image/png');
-      }
-
-      const icon192 = generateIconDataURL(192);
-      const icon512 = generateIconDataURL(512);
-      iconPreview.src = icon192;
-
-      const appleIcon = document.createElement('link');
-      appleIcon.rel = 'apple-touch-icon';
-      appleIcon.href = icon192;
-      document.head.appendChild(appleIcon);
-
-      document.getElementById('status-icons').textContent = 'Ready (192 & 512)';
-      document.getElementById('status-icons').className = 'badge-ok';
-
-      // 4. Generate Web App Manifest Bound to exactInstallURL
-      const manifestData = {
-        id: exactInstallURL,
-        name: document.title || 'Dynamic Single-File PWA',
-        short_name: 'DynamicPWA',
-        description: 'Installed directly from ' + exactInstallURL,
-        start_url: exactInstallURL,
-        scope: scopeURL,
-        display: 'standalone',
-        background_color: '#0f172a',
-        theme_color: '#0f172a',
-        icons: [
-          {
-            src: icon192,
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any maskable'
-          },
-          {
-            src: icon512,
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-      const manifestURL = URL.createObjectURL(manifestBlob);
-
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = manifestURL;
-      document.head.appendChild(manifestLink);
-
-      document.getElementById('status-manifest').textContent = 'Bound to URL';
-      document.getElementById('status-manifest').className = 'badge-ok';
-
-      // 5. Attempt Service Worker Registration
-      const swStatusEl = document.getElementById('status-sw');
-      if ('serviceWorker' in navigator && isSecure) {
-        const swCode = `
-          self.addEventListener('install', () => self.skipWaiting());
-          self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swURL = URL.createObjectURL(swBlob);
-
-        try {
-          await navigator.serviceWorker.register(swURL, { scope: scopeURL });
-          swStatusEl.textContent = 'Registered';
-          swStatusEl.className = 'badge-ok';
-        } catch (err) {
-          swStatusEl.textContent = 'Blocked (Blob Policy)';
-          swStatusEl.className = 'badge-warn';
+    // Inject manifest pointing to the exact install URL
+    const manifest = {
+      name: document.title,
+      short_name: document.title,
+      start_url: launchUrl,
+      scope: scopeUrl,
+      display: 'standalone',
+      background_color: '#0f172a',
+      theme_color: '#0f172a',
+      icons: [
+        {
+          src: iconDataUrl,
+          sizes: '192x192',
+          type: 'image/png'
         }
-      } else {
-        swStatusEl.textContent = 'Unavailable';
-        swStatusEl.className = 'badge-warn';
-      }
+      ]
+    };
 
-      // 6. Handle Native Install Prompt
-      let deferredPrompt = null;
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
 
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBtn.disabled = false;
-        installBtn.textContent = 'Install App';
-        manualBox.style.display = 'none';
-      });
+    // Handle install prompt
+    let promptEvent = null;
+    const installBtn = document.getElementById('install');
 
-      installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          installBtn.textContent = 'Installed!';
-          installBtn.disabled = true;
-        }
-        deferredPrompt = null;
-      });
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      promptEvent = e;
+      installBtn.disabled = false;
+    });
 
-      window.addEventListener('appinstalled', () => {
-        installBtn.textContent = 'App Installed';
-        installBtn.disabled = true;
-        manualBox.style.display = 'none';
-      });
-
-      // 7. Standalone & Manual Install Fallback
-      setTimeout(() => {
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-
-        if (isStandalone) {
-          installBtn.textContent = 'Running as Installed App';
-          installBtn.disabled = true;
-          return;
-        }
-
-        if (!deferredPrompt) {
-          installBtn.textContent = 'Manual Install Required';
-          installBtn.disabled = true;
-          manualBox.style.display = 'block';
-
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-          if (isIOS) {
-            manualBox.innerHTML = '<strong>iOS Safari:</strong> Tap <strong>Share</strong> → <strong>"Add to Home Screen"</strong>. It will save and launch this exact URL.';
-          } else {
-            manualBox.innerHTML = '<strong>Browser Note:</strong> Browsers block <code>blob:</code> Service Workers in single-file HTML, preventing the automatic popup. Install via your browser menu: <strong>Menu (⋮) → Save and share → Install page as app</strong> (or <strong>Add to Home Screen</strong>) — it will launch this exact URL.';
-          }
-        }
-      }, 1500);
-    })();
+    installBtn.addEventListener('click', async () => {
+      if (!promptEvent) return;
+      promptEvent.prompt();
+      await promptEvent.userChoice;
+      promptEvent = null;
+      installBtn.disabled = true;
+    });
   </script>
 </body>
 </html>
